@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paco Ibáñez - Sant Jordi 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bruguera-red: #e11d48;
+            --bruguera-blue: #2563eb;
+            --bruguera-yellow: #facc15;
+            --comic-black: #0f172a;
+            --paper-white: #fdfdfd;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #1e293b;
+            font-family: 'Lato', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #viewport {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            background: var(--comic-black);
+            border: 12px solid var(--comic-black);
+            box-shadow: 0 0 0 4px var(--bruguera-yellow), 0 30px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-white);
+            display: none;
+            padding: 40px 70px;
+            z-index: 1;
+        }
+
+        .slide.active { display: flex; flex-direction: column; }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(0,0,0,0.05) 2px, transparent 2px);
+            background-size: 20px 20px;
+            z-index: 0;
+        }
+
+        .slide > * { position: relative; z-index: 2; }
+
+        h1 {
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 95px;
+            color: var(--bruguera-red);
+            text-shadow: 5px 5px 0px var(--comic-black);
+            line-height: 0.9;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            text-transform: uppercase;
+            border-bottom: 8px solid var(--bruguera-blue);
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        p, li { font-size: 28px; color: #1e293b; line-height: 1.4; }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .image-viñeta {
+            border: 6px solid var(--comic-black);
+            box-shadow: 12px 12px 0px var(--bruguera-yellow);
+            height: 380px;
+            width: 100%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .image-viñeta img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .tile {
+            background: white;
+            border: 4px solid var(--comic-black);
+            padding: 18px;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tile h3 { color: var(--bruguera-blue); font-size: 24px; margin-bottom: 8px; font-family: 'Poppins'; }
+        .tile p { font-size: 20px; }
+
+        .timeline-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            padding: 0 40px;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 0; width: 100%; height: 8px;
+            background: var(--comic-black);
+            z-index: 1;
+        }
+
+        .time-point { position: relative; z-index: 2; text-align: center; width: 140px; }
+        .dot { width: 35px; height: 35px; background: var(--bruguera-red); border: 5px solid var(--comic-black); border-radius: 50%; margin: 0 auto; }
+        .time-label { position: absolute; width: 180px; left: 50%; transform: translateX(-50%); font-weight: 700; font-size: 18px; line-height: 1.1; }
+        .time-point:nth-child(odd) .time-label { bottom: 50px; }
+        .time-point:nth-child(even) .time-label { top: 50px; }
+
+        .nav-controls {
+            position: absolute;
+            bottom: 30px;
+            right: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: var(--comic-black);
+            color: white;
+            border: 3px solid var(--bruguera-yellow);
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover { background: var(--bruguera-red); }
+        .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .slide-num {
+            position: absolute;
+            bottom: 40px;
+            left: 50px;
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 32px;
+            z-index: 100;
+            color: var(--comic-black);
+        }
+
+        .btn-link {
+            background: var(--bruguera-blue);
+            color: white;
+            padding: 22px 45px;
+            text-decoration: none;
+            font-weight: 700;
+            border: 5px solid var(--comic-black);
+            display: inline-block;
+            margin: 15px;
+            box-shadow: 10px 10px 0px var(--comic-black);
+            text-transform: uppercase;
+            font-family: 'Poppins', sans-serif;
+            font-size: 26px;
+            transition: transform 0.2s;
+        }
+        .btn-link:hover { background: var(--bruguera-red); transform: translate(-4px, -4px); }
+        
+        .sant-jordi-badge {
+            background: var(--bruguera-yellow);
+            padding: 15px 50px;
+            border: 6px solid var(--comic-black);
+            display: inline-block;
+            transform: rotate(-3deg);
+            margin-bottom: 40px;
+            box-shadow: 10px 10px 0px var(--comic-black);
+        }
+        .sant-jordi-badge h2 {
+            border: none;
+            margin: 0;
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="viewport">
+        <!-- Diapositiva 1 -->
+        <div class="slide active" style="text-align: center; justify-content: center;">
+            <div class="sant-jordi-badge">
+                <h2>Sant Jordi 2026</h2>
+            </div>
+            <h1>Francisco Ibáñez:<br>Genio del Cómic</h1>
+            <p style="font-weight: 700; font-size: 36px; color: var(--bruguera-blue); margin-top: 25px;">Departamento de Lengua Castellana y Literatura</p>
+            <div style="margin-top: 30px; border: 6px solid #000; box-shadow: 12px 12px 0px var(--bruguera-yellow); background: white; width: 550px; height: 300px; margin-left: auto; margin-right: auto; overflow: hidden;">
+                <img src="https://manuficcion.wordpress.com/wp-content/uploads/2023/08/mvh.jpg?w=825&h=510&crop=1" style="width: 100%; height: 100%; object-fit: cover;" alt="Francisco Ibáñez y sus personajes">
+            </div>
+        </div>
+
+        <!-- Diapositiva 2 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Crónica de una vida</h2>
+            <div class="two-column">
+                <div class="text-content">
+                    <p>Francisco Ibáñez falleció en Barcelona en julio de 2023. Dibujó hasta sus últimos días y dejó un legado de miles de páginas que representan la historia de España.</p>
+                    <p style="margin-top: 25px;">Su capacidad de trabajo fue legendaria. A través de sus viñetas, el autor capturó las costumbres y las crisis de la sociedad española con una mirada ácida pero entrañable.</p>
+                </div>
+                <div class="image-viñeta">
+                    <img src="https://penguinaula.com/es/wp-content/uploads/2024/04/0000103593.jpg" style="object-position: center 20%;" alt="Paco Ibáñez en su madurez">
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 3 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Los inicios del maestro</h2>
+            <div class="two-column">
+                <div class="image-viñeta" style="box-shadow: 12px 12px 0px var(--bruguera-red);">
+                    <img src="https://mortadelo-filemon.es/images/photos/Francisco_Ibanez/Biografia/Ibanez_pelo.jpg" style="object-position: center top;" alt="Francisco Ibáñez joven en su mesa de dibujo">
+                </div>
+                <div class="text-content">
+                    <p>Nació en Barcelona en 1936. Aunque trabajó en un banco durante su juventud, su verdadera pasión lo condujo hacia el mundo del dibujo humorístico.</p>
+                    <p style="margin-top: 25px;">En 1957 se incorporó a la Editorial Bruguera, en la cual se fraguó su estilo inconfundible y nació su gran universo creativo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 4 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Universo creativo</h2>
+            <div class="content-area" style="display: flex; align-items: center; justify-content: center; flex-grow: 1;">
+                <div class="tile-grid">
+                    <div class="tile"><h3>1958</h3><p><strong>Mortadelo y Filemón:</strong> la pareja de detectives más célebre de nuestras letras.</p></div>
+                    <div class="tile"><h3>1961</h3><p><strong>13, Rue del Percebe:</strong> el edificio en el cual habitan las divertidas miserias de los vecinos.</p></div>
+                    <div class="tile"><h3>1963</h3><p><strong>El Botones Sacarino:</strong> las peripecias de un botones despistado en una editorial.</p></div>
+                    <div class="tile"><h3>1964</h3><p><strong>Rompetechos:</strong> un hombre bajito con una miopía extrema que genera el caos.</p></div>
+                    <div class="tile"><h3>1966</h3><p><strong>Pepe Gotera y Otilio:</strong> la parodia definitiva sobre las chapuzas domésticas.</p></div>
+                    <div class="tile" style="background: var(--bruguera-yellow);"><h3>Legado</h3><p>Sus álbumes sobre eventos mundiales continuaron hasta su fallecimiento.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 5 -->
+        <div class="slide" style="background: var(--bruguera-red); text-align: center; justify-content: center;">
+            <h1 style="color: white; font-size: 115px; text-shadow: 10px 10px 0px #000; letter-spacing: 4px;">Mortadelo y<br>Filemón</h1>
+            <p style="color: var(--bruguera-yellow); font-weight: 700; font-size: 42px; text-transform: uppercase; font-family: 'Poppins';">Nivel 4º ESO</p>
+        </div>
+
+        <!-- Diapositiva 6 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Agentes de la T.I.A.</h2>
+            <div class="two-column">
+                <div class="image-viñeta">
+                    <img src="https://s3.ppllstatics.com/hoy/www/pre2017/multimedia/noticias/200801/22/Media/mortadelo.jpg" alt="Portada clásica de Mortadelo y Filemón">
+                </div>
+                <div class="text-content">
+                    <p>Nacieron en 1958. Mortadelo posee la capacidad de transformarse gracias a sus disfraces, mientras Filemón sufre las consecuencias de sus planes.</p>
+                    <p style="margin-top: 25px;">Pasaron de ser detectives privados a agentes de la «Técnicos de Investigación Aeroterráquea», una organización en la cual impera el desorden.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 7 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Características del estilo</h2>
+            <div class="content-area" style="display: flex; align-items: center; justify-content: center; flex-grow: 1;">
+                <div class="tile-grid">
+                    <div class="tile" style="grid-column: span 1;">
+                        <i class="fa-solid fa-burst" style="font-size: 45px; color: var(--bruguera-red); margin-bottom: 12px;"></i>
+                        <h3>Slapstick</h3>
+                        <p>Humor visual que se basa en golpes físicos, en el cual el cuerpo se deforma cómicamente.</p>
+                    </div>
+                    <div class="tile" style="grid-column: span 1;">
+                        <i class="fa-solid fa-spider" style="font-size: 45px; color: var(--bruguera-blue); margin-bottom: 12px;"></i>
+                        <h3>Horror Vacui</h3>
+                        <p>Las viñetas rebosan de detalles secundarios como ratones o chistes paralelos en cada esquina.</p>
+                    </div>
+                    <div class="tile" style="grid-column: span 1;">
+                        <i class="fa-solid fa-quote-left" style="font-size: 45px; color: #10b981; margin-bottom: 12px;"></i>
+                        <h3>Lenguaje</h3>
+                        <p>Uso de insultos creativos: «¡merluzo!», «¡gaznápiro!» o «¡sapristi!».</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 8 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Hitos fundamentales</h2>
+            <div class="timeline-container">
+                <div class="timeline">
+                    <div class="time-point"><div class="time-label">1958<br>Mortadelo y Filemón</div><div class="dot"></div></div>
+                    <div class="time-point"><div class="time-label">1961<br>13, Rue del Percebe</div><div class="dot"></div></div>
+                    <div class="time-point"><div class="time-label">1963<br>El Botones Sacarino</div><div class="dot"></div></div>
+                    <div class="time-point"><div class="time-label">1964<br>Rompetechos</div><div class="dot"></div></div>
+                    <div class="time-point"><div class="time-label">1966<br>Pepe Gotera y Otilio</div><div class="dot"></div></div>
+                    <div class="time-point"><div class="time-label">2001<br>Medalla de Oro</div><div class="dot"></div></div>
+                    <div class="time-point"><div class="time-label">2023<br>Fallecimiento</div><div class="dot"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 9 -->
+        <div class="slide">
+            <h2 style="align-self: center;">Cifras de un mito</h2>
+            <div class="two-column">
+                <div style="text-align: center;">
+                    <p style="font-family: 'Luckiest Guy'; font-size: 160px; color: var(--bruguera-red); line-height: 1;">100M</p>
+                    <p style="font-weight: 700; font-size: 36px;">Ejemplares vendidos</p>
+                </div>
+                <div class="tile">
+                    <h3 style="margin-bottom: 20px;">Reconocimientos</h3>
+                    <ul>
+                        <li style="margin-bottom: 18px; font-size: 24px;"><strong>2001:</strong> Recibe la Medalla de Oro al Mérito en las Bellas Artes.</li>
+                        <li style="margin-bottom: 18px; font-size: 24px;"><strong>Idiomas:</strong> Traducido a más de veinte lenguas.</li>
+                        <li style="font-size: 24px;"><strong>Volumen:</strong> Más de doscientos títulos publicados.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 10 -->
+        <div class="slide" style="text-align: center; justify-content: center;">
+            <h2>Recursos y Enlaces</h2>
+            <div style="margin-top: 50px;">
+                <a href="https://www.mortadelo-filemon.es/" target="_blank" class="btn-link">Página No Oficial</a>
+                <a href="https://youtu.be/gA8xY4f9y0g?si=86l6Rp_UJep8c0s5" target="_blank" class="btn-link">Documental YouTube</a>
+            </div>
+            <p style="margin-top: 50px; font-weight: 700; font-size: 32px;">Haz clic en los botones para abrir los contenidos externos.</p>
+        </div>
+
+        <!-- Navegación -->
+        <div class="slide-num" id="slideNum">1 / 10</div>
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" disabled><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="nav-btn" id="nextBtn"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideNum = document.getElementById('slideNum');
+        let current = 0;
+
+        function update(n) {
+            slides.forEach((s, i) => s.classList.toggle('active', i === n));
+            current = n;
+            prevBtn.disabled = current === 0;
+            nextBtn.disabled = current === slides.length - 1;
+            slideNum.textContent = `${current + 1} / ${slides.length}`;
+        }
+
+        prevBtn.onclick = () => update(current - 1);
+        nextBtn.onclick = () => update(current + 1);
+
+        document.onkeydown = (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextBtn.click();
+            if (e.key === 'ArrowLeft') prevBtn.click();
+        };
+    </script>
+</body>
+</html>
